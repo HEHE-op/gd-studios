@@ -63,14 +63,43 @@
       background: none; color: var(--muted); cursor: pointer; font-size: 0.92rem; font-weight: 500;
     }
     .nav-links a:hover, .nav-links button:hover { color: var(--text); }
-    #user-chip {
-      display: none; background: #0f172a; border: 1px solid var(--border);
-      padding: 0.28rem 0.75rem; border-radius: 999px; font-size: 0.82rem;
+
+    /* RGB Admin Button */
+    .admin-btn {
+      position: relative;
+      padding: 0.45rem 1.1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: white;
+      background: #0f172a;
+      cursor: pointer;
+      z-index: 1;
+      overflow: hidden;
     }
-    #auth-btn {
-      background: linear-gradient(135deg, var(--accent), var(--accent2));
-      color: #020617; font-weight: 600; padding: 0.42rem 1.05rem;
-      border-radius: 8px; cursor: pointer;
+    .admin-btn::before {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      background: linear-gradient(45deg, #ff0000, #ff7300, #fffb00, #48ff00, #00ffd5, #002bff, #7a00ff, #ff00c8, #ff0000);
+      background-size: 400%;
+      border-radius: 10px;
+      z-index: -1;
+      animation: rgb 8s linear infinite;
+      filter: blur(4px);
+    }
+    .admin-btn::after {
+      content: "";
+      position: absolute;
+      inset: 2px;
+      background: #0f172a;
+      border-radius: 6px;
+      z-index: -1;
+    }
+    @keyframes rgb {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
     }
 
     .hero {
@@ -88,7 +117,7 @@
 
     .btn {
       padding: 0.7rem 1.45rem; border-radius: 10px; font-weight: 600;
-      cursor: pointer; transition: transform .15s, opacity .15s;
+      cursor: pointer; transition: transform .15s;
     }
     .btn:hover { transform: translateY(-2px); }
     .btn-primary {
@@ -120,7 +149,7 @@
     }
     .card {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 1.35rem; position: relative;
+      border-radius: 14px; padding: 1.35rem;
     }
     .card .tag {
       font-size: 0.72rem; font-weight: 600; color: var(--accent);
@@ -129,13 +158,11 @@
     .card h3 { margin: 0.4rem 0 0.45rem; font-size: 1.12rem; }
     .card p { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.1rem; }
 
-    /* Admin controls */
+    /* Admin */
     .admin-bar {
       background: #0f172a; border: 1px solid var(--border);
       border-radius: 12px; padding: 1.2rem; margin-bottom: 2rem;
-      display: none;
     }
-    .admin-bar.show { display: block; }
     .admin-bar h3 { margin-bottom: 0.8rem; font-size: 1.05rem; }
     .admin-row { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.7rem; }
     .admin-row input, .admin-row select {
@@ -143,7 +170,7 @@
       background: #020617; border: 1px solid var(--border); color: var(--text); flex: 1; min-width: 120px;
     }
 
-    /* Auth Modal */
+    /* Modal */
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(0,0,0,0.72);
       display: none; align-items: center; justify-content: center; z-index: 100;
@@ -154,12 +181,6 @@
       background: var(--card); border: 1px solid var(--border);
       border-radius: 16px; width: 100%; max-width: 400px; padding: 1.9rem;
     }
-    .tabs { display: flex; gap: 0.5rem; margin-bottom: 1.4rem; }
-    .tabs button {
-      flex: 1; padding: 0.5rem; border-radius: 8px; background: #1e293b;
-      color: var(--muted); cursor: pointer; font-weight: 500;
-    }
-    .tabs button.active { background: var(--accent); color: #020617; font-weight: 600; }
     .form-group { margin-bottom: 0.95rem; }
     .form-group label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 0.28rem; }
     .form-group input {
@@ -169,7 +190,6 @@
     .modal .btn { width: 100%; margin-top: 0.4rem; }
     .msg { font-size: 0.88rem; margin-top: 0.9rem; text-align: center; }
     .msg.err { color: var(--danger); }
-    .msg.ok { color: var(--success); }
 
     /* Ideas */
     .idea-form {
@@ -195,9 +215,9 @@
       margin-bottom: 0.55rem; font-size: 0.9rem;
     }
     .comment .c-meta { font-size: 0.73rem; color: var(--muted); margin-bottom: 0.2rem; }
-    .add-comment { display: flex; gap: 0.5rem; margin-top: 0.7rem; }
+    .add-comment { display: flex; gap: 0.5rem; margin-top: 0.7rem; flex-wrap: wrap; }
     .add-comment input {
-      flex: 1; padding: 0.5rem 0.75rem; border-radius: 8px;
+      flex: 1; min-width: 140px; padding: 0.5rem 0.75rem; border-radius: 8px;
       background: #0f172a; border: 1px solid var(--border); color: var(--text);
     }
     .add-comment button {
@@ -225,12 +245,11 @@
       <a href="#" onclick="go('home')">Hub</a>
       <a href="#" onclick="go('ideas')">Ideas Lab</a>
       <a href="#" id="admin-link" style="display:none;" onclick="go('admin')">Admin</a>
-      <span id="user-chip"></span>
-      <button id="auth-btn" onclick="authNav()">Login</button>
+      <button class="admin-btn" onclick="openAdminLogin()">ADMIN LOGIN</button>
     </div>
   </nav>
 
-  <!-- ==================== HOME ==================== -->
+  <!-- HOME -->
   <div id="page-home" class="page active">
     <div class="hero">
       <h1>Build. Ship. Explore.</h1>
@@ -246,21 +265,19 @@
     </div>
   </div>
 
-  <!-- ==================== IDEAS LAB ==================== -->
+  <!-- IDEAS LAB -->
   <div id="page-ideas" class="page">
     <div class="container" style="padding-top: 3rem;">
       <div class="section-head">
         <div>
           <h2>Ideas Lab</h2>
-          <p>Share a future idea. Login & verify your Gmail to post and comment.</p>
+          <p>Share a future idea. Just enter your name and Gmail to post or comment.</p>
         </div>
       </div>
 
-      <div id="idea-login-prompt" style="text-align:center; margin-bottom:1.8rem; color:var(--muted);">
-        You need to <a href="#" onclick="authNav()">login & verify Gmail</a> to post ideas and comment.
-      </div>
-
-      <div id="idea-form-fields" class="idea-form" style="display:none;">
+      <div class="idea-form">
+        <input id="idea-name" placeholder="Your Name" />
+        <input id="idea-email" type="email" placeholder="Your Gmail" />
         <input id="idea-title" placeholder="Idea title" />
         <textarea id="idea-body" rows="3" placeholder="Describe your idea..."></textarea>
         <button class="btn btn-primary" onclick="postIdea()">Post Idea</button>
@@ -270,7 +287,7 @@
     </div>
   </div>
 
-  <!-- ==================== ADMIN ==================== -->
+  <!-- ADMIN -->
   <div id="page-admin" class="page">
     <div class="container" style="padding-top: 3rem;">
       <div class="section-head">
@@ -278,9 +295,10 @@
           <h2>Admin Panel</h2>
           <p>Manage sections and download cards.</p>
         </div>
+        <button class="btn-danger" onclick="logoutAdmin()">Logout Admin</button>
       </div>
 
-      <div class="admin-bar show">
+      <div class="admin-bar">
         <h3>Add New Section</h3>
         <div class="admin-row">
           <input id="new-sec-title" placeholder="Section title" />
@@ -305,46 +323,22 @@
     </div>
   </div>
 
-  <!-- ==================== AUTH MODAL ==================== -->
-  <div class="modal-overlay" id="auth-modal">
+  <!-- ADMIN LOGIN MODAL -->
+  <div class="modal-overlay" id="admin-modal">
     <div class="modal">
-      <div class="tabs">
-        <button id="tab-login" class="active" onclick="switchTab('login')">Login</button>
-        <button id="tab-register" onclick="switchTab('register')">Register</button>
+      <h2 style="margin-bottom:1.2rem;">Admin Login</h2>
+      <div class="form-group">
+        <label>Username</label>
+        <input id="admin-user" placeholder="Username" />
       </div>
-
-      <div id="form-login">
-        <div class="form-group">
-          <label>Username</label>
-          <input id="login-name" placeholder="Your username" />
-        </div>
-        <div class="form-group">
-          <label>Password</label>
-          <input id="login-pass" type="password" placeholder="Password" />
-        </div>
-        <button class="btn btn-primary" onclick="doLogin()">Login</button>
-        <div id="login-msg" class="msg"></div>
+      <div class="form-group">
+        <label>Password</label>
+        <input id="admin-pass" type="password" placeholder="Password" />
       </div>
-
-      <div id="form-register" style="display:none;">
-        <div class="form-group">
-          <label>Username</label>
-          <input id="reg-name" placeholder="Choose a username" />
-        </div>
-        <div class="form-group">
-          <label>Email (Gmail)</label>
-          <input id="reg-email" type="email" placeholder="you@gmail.com" />
-        </div>
-        <div class="form-group">
-          <label>Password (min 8 characters)</label>
-          <input id="reg-pass" type="password" placeholder="Password" />
-        </div>
-        <button class="btn btn-primary" onclick="doRegister()">Create Account</button>
-        <div id="reg-msg" class="msg"></div>
-      </div>
-
+      <button class="btn btn-primary" onclick="doAdminLogin()">Login as Admin</button>
+      <div id="admin-msg" class="msg"></div>
       <p style="text-align:center; margin-top:1.1rem; font-size:0.84rem; color:var(--muted);">
-        <a href="#" onclick="closeAuth()">Close</a>
+        <a href="#" onclick="closeAdminLogin()">Close</a>
       </p>
     </div>
   </div>
@@ -352,14 +346,10 @@
   <div id="toast"></div>
 
   <script>
-    // ====================== CONFIG ======================
-    const API = "https://gd-studios-auth.onrender.com";
-    const SESSION_KEY = "gd_v10_session";
-    const IDEAS_KEY = "gd_v10_ideas";
     const DATA_KEY = "gd_v10_data";
-    const ADMIN_PASSWORD = "rokoadmin"; // change this
+    const IDEAS_KEY = "gd_v10_ideas";
+    const ADMIN_KEY = "gd_admin";
 
-    let currentUser = null;
     let isAdmin = false;
 
     const DEFAULT = {
@@ -394,7 +384,6 @@
       ]
     };
 
-    // ====================== HELPERS ======================
     function toast(msg, type = "ok") {
       const el = document.getElementById("toast");
       el.textContent = msg;
@@ -403,27 +392,12 @@
       setTimeout(() => el.classList.remove("show"), 3400);
     }
 
-    async function api(path, options = {}) {
-      const res = await fetch(API + path, {
-        headers: { "Content-Type": "application/json", ...(options.headers || {}) },
-        ...options
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        const msg = data.detail || data.message || "Something went wrong";
-        throw new Error(typeof msg === "string" ? msg : JSON.stringify(msg));
-      }
-      return data;
-    }
-
     function go(page) {
       document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-      const el = document.getElementById("page-" + page);
-      if (el) el.classList.add("active");
+      document.getElementById("page-" + page).classList.add("active");
       if (page === "ideas") renderIdeas();
       if (page === "home") renderSections();
       if (page === "admin") renderAdmin();
-      closeAuth();
     }
 
     function esc(s) {
@@ -442,146 +416,45 @@
       localStorage.setItem(DATA_KEY, JSON.stringify(d));
     }
 
-    // ====================== AUTH ======================
-    function updateUserUI() {
-      const chip = document.getElementById("user-chip");
-      const btn = document.getElementById("auth-btn");
-      const form = document.getElementById("idea-form-fields");
-      const prompt = document.getElementById("idea-login-prompt");
-      const adminLink = document.getElementById("admin-link");
+    // ====================== ADMIN ======================
+    function openAdminLogin() {
+      document.getElementById("admin-modal").classList.add("show");
+    }
 
-      if (currentUser && currentUser.verified) {
-        chip.style.display = "inline";
-        chip.textContent = currentUser.name || currentUser.username;
-        btn.textContent = "Logout";
-        form.style.display = "block";
-        prompt.style.display = "none";
+    function closeAdminLogin() {
+      document.getElementById("admin-modal").classList.remove("show");
+    }
+
+    function doAdminLogin() {
+      const user = document.getElementById("admin-user").value.trim();
+      const pass = document.getElementById("admin-pass").value;
+      const msg = document.getElementById("admin-msg");
+
+      if (user === "ROKO" && pass === "Gorav@1") {
+        isAdmin = true;
+        localStorage.setItem(ADMIN_KEY, "true");
+        document.getElementById("admin-link").style.display = "inline";
+        closeAdminLogin();
+        toast("Admin logged in");
+        go("admin");
       } else {
-        chip.style.display = "none";
-        btn.textContent = "Login";
-        form.style.display = "none";
-        prompt.style.display = "block";
-      }
-
-      adminLink.style.display = isAdmin ? "inline" : "none";
-    }
-
-    function authNav() {
-      if (currentUser || isAdmin) {
-        currentUser = null;
-        isAdmin = false;
-        localStorage.removeItem(SESSION_KEY);
-        updateUserUI();
-        toast("Logged out");
-        go("home");
-      } else {
-        document.getElementById("auth-modal").classList.add("show");
-        switchTab("login");
+        msg.className = "msg err";
+        msg.textContent = "Wrong username or password";
       }
     }
 
-    function closeAuth() {
-      document.getElementById("auth-modal").classList.remove("show");
+    function logoutAdmin() {
+      isAdmin = false;
+      localStorage.removeItem(ADMIN_KEY);
+      document.getElementById("admin-link").style.display = "none";
+      toast("Admin logged out");
+      go("home");
     }
 
-    function switchTab(tab) {
-      document.getElementById("tab-login").classList.toggle("active", tab === "login");
-      document.getElementById("tab-register").classList.toggle("active", tab === "register");
-      document.getElementById("form-login").style.display = tab === "login" ? "block" : "none";
-      document.getElementById("form-register").style.display = tab === "register" ? "block" : "none";
-    }
-
-    async function doRegister() {
-      const name = document.getElementById("reg-name").value.trim();
-      const email = document.getElementById("reg-email").value.trim();
-      const pass = document.getElementById("reg-pass").value;
-      const msg = document.getElementById("reg-msg");
-
-      if (!name || !email || !pass) {
-        msg.className = "msg err"; msg.textContent = "Please fill all fields"; return;
-      }
-      if (pass.length < 8) {
-        msg.className = "msg err"; msg.textContent = "Password must be at least 8 characters"; return;
-      }
-
-      try {
-        msg.className = "msg"; msg.textContent = "Creating account...";
-        await api("/register", {
-          method: "POST",
-          body: JSON.stringify({ username: name, email, password: pass })
-        });
-        msg.className = "msg ok";
-        msg.textContent = "Success! Check your Gmail and click the verification link.";
-        toast("Verification email sent!");
-      } catch (e) {
-        msg.className = "msg err"; msg.textContent = e.message;
-      }
-    }
-
-    async function doLogin() {
-      const name = document.getElementById("login-name").value.trim();
-      const pass = document.getElementById("login-pass").value;
-      const msg = document.getElementById("login-msg");
-
-      if (!name || !pass) {
-        msg.className = "msg err"; msg.textContent = "Enter username and password"; return;
-      }
-
-      // Admin check
-if (name === "ROKO" && pass === "Gorav@1") {
-  isAdmin = true;
-  currentUser = { name: "ROKO", username: "ROKO", verified: true };
-  localStorage.setItem(SESSION_KEY, JSON.stringify({ ...currentUser, isAdmin: true }));
-  updateUserUI();
-  closeAuth();
-  toast("Admin logged in");
-  go("admin");
-  return;
-      }
-
-      try {
-        msg.className = "msg"; msg.textContent = "Logging in...";
-        const data = await api("/login", {
-          method: "POST",
-          body: JSON.stringify({ username: name, password: pass })
-        });
-
-        currentUser = { name, username: name, token: data.token, verified: true };
-        isAdmin = false;
-        localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
-        updateUserUI();
-        closeAuth();
-        toast("Welcome back, " + name + "!");
-        go("ideas");
-      } catch (e) {
-        msg.className = "msg err"; msg.textContent = e.message;
-      }
-    }
-
-    async function checkVerifyToken() {
-      const params = new URLSearchParams(window.location.search);
-      const token = params.get("token");
-      if (!token) return;
-
-      try {
-        toast("Verifying your email...");
-        const data = await api("/verify?token=" + encodeURIComponent(token));
-        toast(data.message || "Email verified!");
-        window.history.replaceState({}, document.title, window.location.pathname);
-        setTimeout(() => {
-          document.getElementById("auth-modal").classList.add("show");
-          switchTab("login");
-        }, 600);
-      } catch (e) {
-        toast(e.message, "err");
-      }
-    }
-
-    // ====================== SECTIONS & CARDS ======================
+    // ====================== SECTIONS ======================
     function renderSections() {
       const data = loadData();
-      const container = document.getElementById("sections-container");
-      container.innerHTML = data.sections.map(sec => `
+      document.getElementById("sections-container").innerHTML = data.sections.map(sec => `
         <div class="section">
           <div class="section-head">
             <div>
@@ -607,11 +480,11 @@ if (name === "ROKO" && pass === "Gorav@1") {
 
     function renderAdmin() {
       const data = loadData();
-      const select = document.getElementById("card-section");
-      select.innerHTML = data.sections.map(s => `<option value="${s.id}">${esc(s.title)}</option>`).join("");
+      document.getElementById("card-section").innerHTML = data.sections.map(s => 
+        `<option value="${s.id}">${esc(s.title)}</option>`
+      ).join("");
 
-      const list = document.getElementById("admin-sections");
-      list.innerHTML = data.sections.map(sec => `
+      document.getElementById("admin-sections").innerHTML = data.sections.map(sec => `
         <div class="section">
           <div class="section-head">
             <h2>${esc(sec.title)}</h2>
@@ -660,7 +533,7 @@ if (name === "ROKO" && pass === "Gorav@1") {
         title, tag, desc,
         url: url || null,
         missing: !url,
-        external: url ? true : false
+        external: !!url
       });
       saveData(data);
       ["card-title","card-tag","card-desc","card-url"].forEach(id => document.getElementById(id).value = "");
@@ -694,14 +567,7 @@ if (name === "ROKO" && pass === "Gorav@1") {
         const r = localStorage.getItem(IDEAS_KEY);
         if (r) return JSON.parse(r);
       } catch {}
-      return [{
-        id: "i1",
-        author: "ROKO",
-        title: "Offline AI for low-end laptops",
-        body: "Tiny local LLM that runs offline under 4GB RAM.",
-        date: Date.now() - 172800000,
-        comments: []
-      }];
+      return [];
     }
 
     function saveIdeas(ideas) {
@@ -718,10 +584,9 @@ if (name === "ROKO" && pass === "Gorav@1") {
       }
 
       list.innerHTML = ideas.map(i => {
-        const canDelete = currentUser && (currentUser.username === i.author || currentUser.name === i.author || isAdmin);
         const commentsHtml = (i.comments || []).map(c => `
           <div class="comment">
-            <div class="c-meta">${esc(c.author)} · ${new Date(c.date).toLocaleDateString()}</div>
+            <div class="c-meta">${esc(c.name)} (${esc(c.email)}) · ${new Date(c.date).toLocaleDateString()}</div>
             <div>${esc(c.text)}</div>
           </div>
         `).join("");
@@ -729,19 +594,19 @@ if (name === "ROKO" && pass === "Gorav@1") {
         return `
           <div class="idea-card">
             <div class="idea-meta">
-              <span>by ${esc(i.author)} · ${new Date(i.date).toLocaleDateString()}</span>
-              ${canDelete ? `<button class="btn-danger" onclick="deleteIdea('${i.id}')">Delete</button>` : ""}
+              <span>by ${esc(i.name)} (${esc(i.email)}) · ${new Date(i.date).toLocaleDateString()}</span>
+              ${isAdmin ? `<button class="btn-danger" onclick="deleteIdea('${i.id}')">Delete</button>` : ""}
             </div>
             <h3>${esc(i.title)}</h3>
             <p>${esc(i.body)}</p>
             <div class="comments">
               ${commentsHtml || "<div style='color:var(--muted);font-size:0.85rem;'>No comments yet</div>"}
-              ${currentUser && currentUser.verified ? `
-                <div class="add-comment">
-                  <input id="comment-${i.id}" placeholder="Write a comment..." />
-                  <button onclick="addComment('${i.id}')">Post</button>
-                </div>
-              ` : ""}
+              <div class="add-comment">
+                <input id="c-name-${i.id}" placeholder="Your Name" />
+                <input id="c-email-${i.id}" type="email" placeholder="Your Gmail" />
+                <input id="c-text-${i.id}" placeholder="Write a comment..." />
+                <button onclick="addComment('${i.id}')">Post</button>
+              </div>
             </div>
           </div>
         `;
@@ -749,43 +614,49 @@ if (name === "ROKO" && pass === "Gorav@1") {
     }
 
     function postIdea() {
-      if (!currentUser || !currentUser.verified) return toast("Please login first", "err");
+      const name = document.getElementById("idea-name").value.trim();
+      const email = document.getElementById("idea-email").value.trim();
       const title = document.getElementById("idea-title").value.trim();
       const body = document.getElementById("idea-body").value.trim();
-      if (!title || !body) return toast("Fill title and description", "err");
+
+      if (!name || !email || !title || !body) {
+        return toast("Please fill all fields (Name, Gmail, Title, Description)", "err");
+      }
+      if (!email.includes("@")) return toast("Enter a valid Gmail", "err");
 
       const ideas = loadIdeas();
       ideas.push({
         id: Date.now().toString(),
-        title, body,
-        author: currentUser.name || currentUser.username,
+        name, email, title, body,
         date: Date.now(),
         comments: []
       });
       saveIdeas(ideas);
+
+      document.getElementById("idea-name").value = "";
+      document.getElementById("idea-email").value = "";
       document.getElementById("idea-title").value = "";
       document.getElementById("idea-body").value = "";
+
       renderIdeas();
       toast("Idea posted!");
     }
 
     function addComment(ideaId) {
-      if (!currentUser || !currentUser.verified) return toast("Please login first", "err");
-      const input = document.getElementById("comment-" + ideaId);
-      const text = input.value.trim();
-      if (!text) return;
+      const name = document.getElementById("c-name-" + ideaId).value.trim();
+      const email = document.getElementById("c-email-" + ideaId).value.trim();
+      const text = document.getElementById("c-text-" + ideaId).value.trim();
+
+      if (!name || !email || !text) return toast("Fill Name, Gmail and Comment", "err");
+      if (!email.includes("@")) return toast("Enter a valid Gmail", "err");
 
       const ideas = loadIdeas();
       const idea = ideas.find(i => i.id === ideaId);
       if (!idea) return;
+
       if (!idea.comments) idea.comments = [];
-      idea.comments.push({
-        author: currentUser.name || currentUser.username,
-        text,
-        date: Date.now()
-      });
+      idea.comments.push({ name, email, text, date: Date.now() });
       saveIdeas(ideas);
-      input.value = "";
       renderIdeas();
       toast("Comment added");
     }
@@ -800,18 +671,10 @@ if (name === "ROKO" && pass === "Gorav@1") {
 
     // ====================== INIT ======================
     (function init() {
-      try {
-        const s = localStorage.getItem(SESSION_KEY);
-        if (s) {
-          const sess = JSON.parse(s);
-          if (sess) {
-            currentUser = sess;
-            isAdmin = !!sess.isAdmin;
-          }
-        }
-      } catch {}
-      updateUserUI();
-      checkVerifyToken();
+      if (localStorage.getItem(ADMIN_KEY) === "true") {
+        isAdmin = true;
+        document.getElementById("admin-link").style.display = "inline";
+      }
       renderSections();
       renderIdeas();
     })();
