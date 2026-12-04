@@ -34,7 +34,6 @@
       --accent: #22d3ee;
       --accent2: #818cf8;
       --danger: #f87171;
-      --success: #34d399;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -56,7 +55,7 @@
       padding: 0.85rem 1.5rem;
       display: flex; align-items: center; justify-content: space-between;
     }
-    .logo { font-weight: 700; font-size: 1.2rem; letter-spacing: -0.3px; }
+    .logo { font-weight: 700; font-size: 1.2rem; }
     .logo span { color: var(--accent); }
     .nav-links { display: flex; gap: 1.3rem; align-items: center; }
     .nav-links a, .nav-links button {
@@ -74,7 +73,6 @@
       background: #0f172a;
       cursor: pointer;
       z-index: 1;
-      overflow: hidden;
     }
     .admin-btn::before {
       content: "";
@@ -107,18 +105,16 @@
     }
     .hero h1 {
       font-size: clamp(2.4rem, 5.5vw, 3.6rem);
-      font-weight: 700; letter-spacing: -1.2px;
+      font-weight: 700;
       background: linear-gradient(90deg, #f1f5f9, var(--accent));
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-    .hero p { color: var(--muted); margin: 1.1rem auto 2.2rem; max-width: 460px; font-size: 1.05rem; }
+    .hero p { color: var(--muted); margin: 1.1rem auto 2.2rem; max-width: 460px; }
     .hero-btns { display: flex; gap: 0.9rem; justify-content: center; flex-wrap: wrap; }
 
     .btn {
-      padding: 0.7rem 1.45rem; border-radius: 10px; font-weight: 600;
-      cursor: pointer; transition: transform .15s;
+      padding: 0.7rem 1.45rem; border-radius: 10px; font-weight: 600; cursor: pointer;
     }
-    .btn:hover { transform: translateY(-2px); }
     .btn-primary {
       background: linear-gradient(135deg, var(--accent), var(--accent2));
       color: #020617;
@@ -132,14 +128,13 @@
     }
     .btn-sm {
       width: 100%; padding: 0.55rem; border-radius: 8px;
-      background: #1e293b; color: var(--text); cursor: pointer; font-weight: 500;
-      display: block; text-align: center;
+      background: #1e293b; color: var(--text); display: block; text-align: center;
     }
     .btn-sm.missing { color: var(--danger); }
 
     .container { max-width: 1120px; margin: 0 auto; padding: 0 1.5rem 4.5rem; }
     .section { margin-bottom: 3.8rem; }
-    .section-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.4rem; gap: 1rem; }
+    .section-head { margin-bottom: 1.4rem; }
     .section-head h2 { font-size: 1.55rem; }
     .section-head p { color: var(--muted); font-size: 0.95rem; }
 
@@ -153,7 +148,7 @@
     }
     .card .tag {
       font-size: 0.72rem; font-weight: 600; color: var(--accent);
-      text-transform: uppercase; letter-spacing: 0.5px;
+      text-transform: uppercase;
     }
     .card h3 { margin: 0.4rem 0 0.45rem; font-size: 1.12rem; }
     .card p { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.1rem; }
@@ -162,7 +157,7 @@
       background: #0f172a; border: 1px solid var(--border);
       border-radius: 12px; padding: 1.4rem; margin-bottom: 2rem;
     }
-    .admin-bar h3 { margin-bottom: 0.8rem; font-size: 1.05rem; }
+    .admin-bar h3 { margin-bottom: 0.8rem; }
     .admin-row { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.7rem; }
     .admin-row input, .admin-row select {
       padding: 0.55rem 0.75rem; border-radius: 7px;
@@ -190,8 +185,7 @@
       background: #0f172a; border: 1px solid var(--border); color: var(--text);
     }
     .modal .btn { width: 100%; margin-top: 0.4rem; }
-    .msg { font-size: 0.88rem; margin-top: 0.9rem; text-align: center; }
-    .msg.err { color: var(--danger); }
+    .msg { font-size: 0.88rem; margin-top: 0.9rem; text-align: center; color: var(--danger); }
 
     .idea-form {
       background: var(--card); border: 1px solid var(--border);
@@ -234,10 +228,11 @@
     }
     #toast.show { opacity: 1; }
 
-    .loading {
+    .status-msg {
       text-align: center;
-      padding: 3rem;
+      padding: 3rem 1rem;
       color: var(--muted);
+      font-size: 1.05rem;
     }
 
     .page { display: none; }
@@ -269,19 +264,17 @@
 
     <div class="container" id="projects">
       <div id="sections-container">
-        <div class="loading">Loading projects...</div>
+        <div class="status-msg">Loading projects from server...</div>
       </div>
     </div>
   </div>
 
-  <!-- IDEAS LAB -->
+  <!-- IDEAS -->
   <div id="page-ideas" class="page">
     <div class="container" style="padding-top: 3rem;">
       <div class="section-head">
-        <div>
-          <h2>Ideas Lab</h2>
-          <p>Share a future idea. Just enter your name and Gmail to post or comment.</p>
-        </div>
+        <h2>Ideas Lab</h2>
+        <p>Share a future idea. Just enter your name and Gmail.</p>
       </div>
 
       <div class="idea-form">
@@ -299,10 +292,10 @@
   <!-- ADMIN -->
   <div id="page-admin" class="page">
     <div class="container" style="padding-top: 3rem;">
-      <div class="section-head">
+      <div class="section-head" style="display:flex;justify-content:space-between;align-items:center;">
         <div>
           <h2>Admin Panel</h2>
-          <p>Manage sections and download cards. Changes are saved for everyone.</p>
+          <p>Changes are saved for everyone.</p>
         </div>
         <button class="btn-danger" onclick="logoutAdmin()">Logout Admin</button>
       </div>
@@ -316,24 +309,20 @@
         </div>
 
         <h3 style="margin-top:1.8rem;">2. Add Card / File / Link</h3>
-        
         <div class="help-text">
-          <strong>How to add files from your PC:</strong><br>
-          1. Upload the file to Google Drive<br>
-          2. Get a shareable link<br>
-          3. Paste the link below
+          Upload file to Google Drive → Get shareable link → Paste it below
         </div>
 
         <div class="admin-row">
           <select id="card-section"></select>
           <input id="card-title" placeholder="Card title" />
-          <input id="card-tag" placeholder="Tag (e.g. .exe, .zip, Game)" />
+          <input id="card-tag" placeholder="Tag (.exe, .zip, Game...)" />
         </div>
         <div class="admin-row">
-          <input id="card-desc" placeholder="Short description" style="flex: 2;" />
+          <input id="card-desc" placeholder="Short description" style="flex:2;" />
         </div>
         <div class="admin-row">
-          <input id="card-url" placeholder="Paste Download Link here..." style="flex: 3;" />
+          <input id="card-url" placeholder="Paste download / Google Drive link here..." style="flex:3;" />
           <button class="btn btn-primary" onclick="addCard()">Add Card</button>
         </div>
       </div>
@@ -392,31 +381,41 @@
       return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
     }
 
-    // Convert Google Drive links
     function cleanLink(url) {
       if (!url) return null;
       url = url.trim();
-      const driveMatch = url.match(/drive\.google\.com\/file\/d\/([^/]+)/);
-      if (driveMatch) {
-        return `https://drive.google.com/uc?export=download&id=${driveMatch[1]}`;
-      }
+      const m = url.match(/drive\.google\.com\/file\/d\/([^/]+)/);
+      if (m) return `https://drive.google.com/uc?export=download&id=${m[1]}`;
       return url;
     }
 
-    // ====================== RENDER API ======================
+    // ====================== LOAD FROM RENDER ======================
     async function loadSiteData() {
+      const container = document.getElementById("sections-container");
+      container.innerHTML = `<div class="status-msg">Loading projects from server...</div>`;
+
       try {
-        const res = await fetch(API + "/site-data");
-        if (!res.ok) throw new Error("Failed to load");
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 12000);
+
+        const res = await fetch(API + "/site-data", { signal: controller.signal });
+        clearTimeout(timeout);
+
+        if (!res.ok) throw new Error("Server error");
+
         siteData = await res.json();
         if (!siteData.sections) siteData.sections = [];
-      } catch (e) {
-        console.error(e);
-        siteData = { sections: [] };
-        toast("Could not load data from server (it may be sleeping)", "err");
+
+        renderSections();
+        if (isAdmin) renderAdmin();
+      } catch (err) {
+        console.error(err);
+        container.innerHTML = `
+          <div class="status-msg">
+            Could not load data from server.<br>
+            The server may be sleeping. Please wait 30 seconds and refresh.
+          </div>`;
       }
-      renderSections();
-      if (isAdmin) renderAdmin();
     }
 
     async function saveSiteData() {
@@ -429,7 +428,6 @@
         if (!res.ok) throw new Error("Save failed");
         return true;
       } catch (e) {
-        console.error(e);
         toast("Failed to save to server", "err");
         return false;
       }
@@ -439,7 +437,6 @@
     function openAdminLogin() {
       document.getElementById("admin-modal").classList.add("show");
     }
-
     function closeAdminLogin() {
       document.getElementById("admin-modal").classList.remove("show");
     }
@@ -457,7 +454,6 @@
         toast("Admin logged in");
         go("admin");
       } else {
-        msg.className = "msg err";
         msg.textContent = "Wrong username or password";
       }
     }
@@ -470,22 +466,20 @@
       go("home");
     }
 
-    // ====================== SECTIONS ======================
+    // ====================== RENDER SECTIONS ======================
     function renderSections() {
       const container = document.getElementById("sections-container");
-      
+
       if (!siteData.sections || siteData.sections.length === 0) {
-        container.innerHTML = `<div class="loading">No projects yet. Admin can add them.</div>`;
+        container.innerHTML = `<div class="status-msg">No projects yet.<br>Admin can add sections and files.</div>`;
         return;
       }
 
       container.innerHTML = siteData.sections.map(sec => `
         <div class="section">
           <div class="section-head">
-            <div>
-              <h2>${esc(sec.title)}</h2>
-              <p>${esc(sec.subtitle || "")}</p>
-            </div>
+            <h2>${esc(sec.title)}</h2>
+            <p>${esc(sec.subtitle || "")}</p>
           </div>
           <div class="cards">
             ${(sec.cards || []).map(c => `
@@ -494,7 +488,7 @@
                 <h3>${esc(c.title)}</h3>
                 <p>${esc(c.desc || "")}</p>
                 ${c.url 
-                  ? `<a href="${esc(c.url)}" target="_blank" class="btn-sm">${c.external ? "Open Link" : "Download"}</a>`
+                  ? `<a href="${esc(c.url)}" target="_blank" class="btn-sm">Download / Open</a>`
                   : `<button class="btn-sm missing">File Missing</button>`}
               </div>
             `).join("")}
@@ -511,7 +505,7 @@
 
       document.getElementById("admin-sections").innerHTML = (siteData.sections || []).map(sec => `
         <div class="section">
-          <div class="section-head">
+          <div class="section-head" style="display:flex;justify-content:space-between;align-items:center;">
             <h2>${esc(sec.title)}</h2>
             <button class="btn-danger" onclick="deleteSection('${sec.id}')">Delete Section</button>
           </div>
@@ -521,7 +515,7 @@
                 <div class="tag">${esc(c.tag || "")}</div>
                 <h3>${esc(c.title)}</h3>
                 <p>${esc(c.desc || "")}</p>
-                <p style="font-size:0.78rem;color:var(--muted);word-break:break-all;">${c.url ? esc(c.url) : "No link"}</p>
+                <p style="font-size:0.75rem;color:var(--muted);word-break:break-all;">${c.url || "No link"}</p>
                 <button class="btn-danger" onclick="deleteCard('${sec.id}','${c.id}')">Delete Card</button>
               </div>
             `).join("")}
@@ -542,13 +536,12 @@
         cards: []
       });
 
-      const ok = await saveSiteData();
-      if (ok) {
+      if (await saveSiteData()) {
         document.getElementById("new-sec-title").value = "";
         document.getElementById("new-sec-sub").value = "";
         renderAdmin();
         renderSections();
-        toast("Section created & saved");
+        toast("Section created");
       }
     }
 
@@ -563,7 +556,6 @@
       if (!secId) return toast("Create a section first", "err");
 
       url = cleanLink(url);
-
       const sec = siteData.sections.find(s => s.id === secId);
       if (!sec) return;
 
@@ -578,23 +570,21 @@
         external: !!url
       });
 
-      const ok = await saveSiteData();
-      if (ok) {
+      if (await saveSiteData()) {
         document.getElementById("card-title").value = "";
         document.getElementById("card-tag").value = "";
         document.getElementById("card-desc").value = "";
         document.getElementById("card-url").value = "";
         renderAdmin();
         renderSections();
-        toast("Card added & saved for everyone");
+        toast("Card added for everyone");
       }
     }
 
     async function deleteSection(id) {
-      if (!confirm("Delete this entire section?")) return;
+      if (!confirm("Delete this section?")) return;
       siteData.sections = siteData.sections.filter(s => s.id !== id);
-      const ok = await saveSiteData();
-      if (ok) {
+      if (await saveSiteData()) {
         renderAdmin();
         renderSections();
         toast("Section deleted");
@@ -606,15 +596,14 @@
       const sec = siteData.sections.find(s => s.id === secId);
       if (!sec) return;
       sec.cards = sec.cards.filter(c => c.id !== cardId);
-      const ok = await saveSiteData();
-      if (ok) {
+      if (await saveSiteData()) {
         renderAdmin();
         renderSections();
         toast("Card deleted");
       }
     }
 
-    // ====================== IDEAS (still local for now) ======================
+    // ====================== IDEAS ======================
     function loadIdeas() {
       try {
         const r = localStorage.getItem(IDEAS_KEY);
@@ -622,7 +611,6 @@
       } catch {}
       return [];
     }
-
     function saveIdeas(ideas) {
       localStorage.setItem(IDEAS_KEY, JSON.stringify(ideas));
     }
@@ -632,38 +620,34 @@
       const ideas = loadIdeas().sort((a, b) => b.date - a.date);
 
       if (!ideas.length) {
-        list.innerHTML = `<p style="text-align:center;color:var(--muted);padding:2rem;">No ideas yet. Be the first!</p>`;
+        list.innerHTML = `<p style="text-align:center;color:var(--muted);padding:2rem;">No ideas yet.</p>`;
         return;
       }
 
-      list.innerHTML = ideas.map(i => {
-        const commentsHtml = (i.comments || []).map(c => `
-          <div class="comment">
-            <div class="c-meta">${esc(c.name)} (${esc(c.email)}) · ${new Date(c.date).toLocaleDateString()}</div>
-            <div>${esc(c.text)}</div>
+      list.innerHTML = ideas.map(i => `
+        <div class="idea-card">
+          <div class="idea-meta">
+            <span>by ${esc(i.name)} (${esc(i.email)}) · ${new Date(i.date).toLocaleDateString()}</span>
+            ${isAdmin ? `<button class="btn-danger" onclick="deleteIdea('${i.id}')">Delete</button>` : ""}
           </div>
-        `).join("");
-
-        return `
-          <div class="idea-card">
-            <div class="idea-meta">
-              <span>by ${esc(i.name)} (${esc(i.email)}) · ${new Date(i.date).toLocaleDateString()}</span>
-              ${isAdmin ? `<button class="btn-danger" onclick="deleteIdea('${i.id}')">Delete</button>` : ""}
-            </div>
-            <h3>${esc(i.title)}</h3>
-            <p>${esc(i.body)}</p>
-            <div class="comments">
-              ${commentsHtml || "<div style='color:var(--muted);font-size:0.85rem;'>No comments yet</div>"}
-              <div class="add-comment">
-                <input id="c-name-${i.id}" placeholder="Your Name" />
-                <input id="c-email-${i.id}" type="email" placeholder="Your Gmail" />
-                <input id="c-text-${i.id}" placeholder="Write a comment..." />
-                <button onclick="addComment('${i.id}')">Post</button>
+          <h3>${esc(i.title)}</h3>
+          <p>${esc(i.body)}</p>
+          <div class="comments">
+            ${(i.comments || []).map(c => `
+              <div class="comment">
+                <div class="c-meta">${esc(c.name)} · ${new Date(c.date).toLocaleDateString()}</div>
+                <div>${esc(c.text)}</div>
               </div>
+            `).join("") || "<div style='color:var(--muted);font-size:0.85rem;'>No comments yet</div>"}
+            <div class="add-comment">
+              <input id="c-name-${i.id}" placeholder="Your Name" />
+              <input id="c-email-${i.id}" type="email" placeholder="Your Gmail" />
+              <input id="c-text-${i.id}" placeholder="Comment..." />
+              <button onclick="addComment('${i.id}')">Post</button>
             </div>
           </div>
-        `;
-      }).join("");
+        </div>
+      `).join("");
     }
 
     function postIdea() {
@@ -672,25 +656,14 @@
       const title = document.getElementById("idea-title").value.trim();
       const body = document.getElementById("idea-body").value.trim();
 
-      if (!name || !email || !title || !body) {
-        return toast("Please fill all fields", "err");
-      }
-      if (!email.includes("@")) return toast("Enter a valid Gmail", "err");
+      if (!name || !email || !title || !body) return toast("Fill all fields", "err");
+      if (!email.includes("@")) return toast("Enter valid Gmail", "err");
 
       const ideas = loadIdeas();
-      ideas.push({
-        id: Date.now().toString(),
-        name, email, title, body,
-        date: Date.now(),
-        comments: []
-      });
+      ideas.push({ id: Date.now().toString(), name, email, title, body, date: Date.now(), comments: [] });
       saveIdeas(ideas);
 
-      document.getElementById("idea-name").value = "";
-      document.getElementById("idea-email").value = "";
-      document.getElementById("idea-title").value = "";
-      document.getElementById("idea-body").value = "";
-
+      ["idea-name","idea-email","idea-title","idea-body"].forEach(id => document.getElementById(id).value = "");
       renderIdeas();
       toast("Idea posted!");
     }
@@ -701,12 +674,10 @@
       const text = document.getElementById("c-text-" + ideaId).value.trim();
 
       if (!name || !email || !text) return toast("Fill all fields", "err");
-      if (!email.includes("@")) return toast("Enter a valid Gmail", "err");
 
       const ideas = loadIdeas();
       const idea = ideas.find(i => i.id === ideaId);
       if (!idea) return;
-
       if (!idea.comments) idea.comments = [];
       idea.comments.push({ name, email, text, date: Date.now() });
       saveIdeas(ideas);
@@ -714,6 +685,22 @@
       toast("Comment added");
     }
 
-    function deleteIdea(ideaId) {
+    function deleteIdea(id) {
       if (!confirm("Delete this idea?")) return;
-      let ideas = 
+      saveIdeas(loadIdeas().filter(i => i.id !== id));
+      renderIdeas();
+      toast("Idea deleted");
+    }
+
+    // ====================== INIT ======================
+    (async function init() {
+      if (localStorage.getItem(ADMIN_KEY) === "true") {
+        isAdmin = true;
+        document.getElementById("admin-link").style.display = "inline";
+      }
+      await loadSiteData();
+      renderIdeas();
+    })();
+  </script>
+</body>
+</html>
