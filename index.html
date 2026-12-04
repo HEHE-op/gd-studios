@@ -64,7 +64,6 @@
     }
     .nav-links a:hover, .nav-links button:hover { color: var(--text); }
 
-    /* RGB Admin Button */
     .admin-btn {
       position: relative;
       padding: 0.45rem 1.1rem;
@@ -159,14 +158,13 @@
     .card h3 { margin: 0.4rem 0 0.45rem; font-size: 1.12rem; }
     .card p { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.1rem; }
 
-    /* Admin */
     .admin-bar {
       background: #0f172a; border: 1px solid var(--border);
       border-radius: 12px; padding: 1.4rem; margin-bottom: 2rem;
     }
     .admin-bar h3 { margin-bottom: 0.8rem; font-size: 1.05rem; }
     .admin-row { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.7rem; }
-    .admin-row input, .admin-row select, .admin-row textarea {
+    .admin-row input, .admin-row select {
       padding: 0.55rem 0.75rem; border-radius: 7px;
       background: #020617; border: 1px solid var(--border); color: var(--text); flex: 1; min-width: 140px;
     }
@@ -175,7 +173,6 @@
       background: #0a0f1a; padding: 0.7rem 0.9rem; border-radius: 8px; border-left: 3px solid var(--accent);
     }
 
-    /* Modal */
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(0,0,0,0.72);
       display: none; align-items: center; justify-content: center; z-index: 100;
@@ -196,7 +193,6 @@
     .msg { font-size: 0.88rem; margin-top: 0.9rem; text-align: center; }
     .msg.err { color: var(--danger); }
 
-    /* Ideas */
     .idea-form {
       background: var(--card); border: 1px solid var(--border);
       border-radius: 14px; padding: 1.4rem; margin-bottom: 1.8rem;
@@ -238,6 +234,12 @@
     }
     #toast.show { opacity: 1; }
 
+    .loading {
+      text-align: center;
+      padding: 3rem;
+      color: var(--muted);
+    }
+
     .page { display: none; }
     .page.active { display: block; }
   </style>
@@ -266,7 +268,9 @@
     </div>
 
     <div class="container" id="projects">
-      <div id="sections-container"></div>
+      <div id="sections-container">
+        <div class="loading">Loading projects...</div>
+      </div>
     </div>
   </div>
 
@@ -298,7 +302,7 @@
       <div class="section-head">
         <div>
           <h2>Admin Panel</h2>
-          <p>Manage sections and download cards.</p>
+          <p>Manage sections and download cards. Changes are saved for everyone.</p>
         </div>
         <button class="btn-danger" onclick="logoutAdmin()">Logout Admin</button>
       </div>
@@ -306,7 +310,7 @@
       <div class="admin-bar">
         <h3>1. Add New Section</h3>
         <div class="admin-row">
-          <input id="new-sec-title" placeholder="Section title (e.g. GD Studios Games)" />
+          <input id="new-sec-title" placeholder="Section title" />
           <input id="new-sec-sub" placeholder="Subtitle (optional)" />
           <button class="btn btn-primary" onclick="addSection()">Create Section</button>
         </div>
@@ -315,22 +319,21 @@
         
         <div class="help-text">
           <strong>How to add files from your PC:</strong><br>
-          1. Upload the file to Google Drive / Dropbox / Mega<br>
+          1. Upload the file to Google Drive<br>
           2. Get a shareable link<br>
-          3. Paste the link in the "Download / File Link" box below<br>
-          You can also paste any normal website link.
+          3. Paste the link below
         </div>
 
         <div class="admin-row">
           <select id="card-section"></select>
           <input id="card-title" placeholder="Card title" />
-          <input id="card-tag" placeholder="Tag (e.g. Game, Tool, Python)" />
+          <input id="card-tag" placeholder="Tag (e.g. .exe, .zip, Game)" />
         </div>
         <div class="admin-row">
           <input id="card-desc" placeholder="Short description" style="flex: 2;" />
         </div>
         <div class="admin-row">
-          <input id="card-url" placeholder="Paste Download Link or Website Link here..." style="flex: 3;" />
+          <input id="card-url" placeholder="Paste Download Link here..." style="flex: 3;" />
           <button class="btn btn-primary" onclick="addCard()">Add Card</button>
         </div>
       </div>
@@ -362,43 +365,12 @@
   <div id="toast"></div>
 
   <script>
-    const DATA_KEY = "gd_v10_data";
+    const API = "https://gd-studios-auth.onrender.com";
     const IDEAS_KEY = "gd_v10_ideas";
     const ADMIN_KEY = "gd_admin";
 
     let isAdmin = false;
-
-    const DEFAULT = {
-      sections: [
-        {
-          id: "beast",
-          title: "Beast Software & OS",
-          subtitle: "Kernels, tools, and AI builds.",
-          cards: [
-            { id: "c1", title: "Beast OS Kernel", tag: "Desktop OS", desc: "Ultra-fast custom execution environment.", url: null, missing: true },
-            { id: "c2", title: "Beast AI Interface", tag: "Python", desc: "CustomTkinter local assistant.", url: null, missing: true }
-          ]
-        },
-        {
-          id: "software",
-          title: "Software Releases",
-          subtitle: "Tools and packages.",
-          cards: [
-            { id: "c3", title: "GD Studios Core Tools", tag: "Custom Builds", desc: "System tools and automation scripts.", url: null, missing: true }
-          ]
-        },
-        {
-          id: "games",
-          title: "Free Games",
-          subtitle: "Play in the browser.",
-          cards: [
-            { id: "c4", title: "Skribbl.io", tag: "Multiplayer", desc: "Drawing and guessing game.", url: "https://skribbl.io/", external: true },
-            { id: "c5", title: "Venge.io", tag: "FPS", desc: "3D arena shooter.", url: "https://venge.io/", external: true },
-            { id: "c6", title: "Super Mario HTML5", tag: "Arcade", desc: "Classic platformer.", url: "https://fullscreenmario.com/", external: true }
-          ]
-        }
-      ]
-    };
+    let siteData = { sections: [] };
 
     function toast(msg, type = "ok") {
       const el = document.getElementById("toast");
@@ -420,29 +392,47 @@
       return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
     }
 
-    function loadData() {
-      try {
-        const r = localStorage.getItem(DATA_KEY);
-        if (r) return JSON.parse(r);
-      } catch {}
-      return JSON.parse(JSON.stringify(DEFAULT));
-    }
-
-    function saveData(d) {
-      localStorage.setItem(DATA_KEY, JSON.stringify(d));
-    }
-
-    // Convert Google Drive share links to direct download (basic support)
+    // Convert Google Drive links
     function cleanLink(url) {
       if (!url) return null;
       url = url.trim();
-
-      // Google Drive: convert /file/d/ID/view → direct
       const driveMatch = url.match(/drive\.google\.com\/file\/d\/([^/]+)/);
       if (driveMatch) {
         return `https://drive.google.com/uc?export=download&id=${driveMatch[1]}`;
       }
       return url;
+    }
+
+    // ====================== RENDER API ======================
+    async function loadSiteData() {
+      try {
+        const res = await fetch(API + "/site-data");
+        if (!res.ok) throw new Error("Failed to load");
+        siteData = await res.json();
+        if (!siteData.sections) siteData.sections = [];
+      } catch (e) {
+        console.error(e);
+        siteData = { sections: [] };
+        toast("Could not load data from server (it may be sleeping)", "err");
+      }
+      renderSections();
+      if (isAdmin) renderAdmin();
+    }
+
+    async function saveSiteData() {
+      try {
+        const res = await fetch(API + "/site-data", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(siteData)
+        });
+        if (!res.ok) throw new Error("Save failed");
+        return true;
+      } catch (e) {
+        console.error(e);
+        toast("Failed to save to server", "err");
+        return false;
+      }
     }
 
     // ====================== ADMIN ======================
@@ -482,8 +472,14 @@
 
     // ====================== SECTIONS ======================
     function renderSections() {
-      const data = loadData();
-      document.getElementById("sections-container").innerHTML = data.sections.map(sec => `
+      const container = document.getElementById("sections-container");
+      
+      if (!siteData.sections || siteData.sections.length === 0) {
+        container.innerHTML = `<div class="loading">No projects yet. Admin can add them.</div>`;
+        return;
+      }
+
+      container.innerHTML = siteData.sections.map(sec => `
         <div class="section">
           <div class="section-head">
             <div>
@@ -492,7 +488,7 @@
             </div>
           </div>
           <div class="cards">
-            ${sec.cards.map(c => `
+            ${(sec.cards || []).map(c => `
               <div class="card">
                 <div class="tag">${esc(c.tag || "")}</div>
                 <h3>${esc(c.title)}</h3>
@@ -508,19 +504,19 @@
     }
 
     function renderAdmin() {
-      const data = loadData();
-      document.getElementById("card-section").innerHTML = data.sections.map(s => 
+      const select = document.getElementById("card-section");
+      select.innerHTML = (siteData.sections || []).map(s => 
         `<option value="${s.id}">${esc(s.title)}</option>`
-      ).join("");
+      ).join("") || `<option value="">No sections yet</option>`;
 
-      document.getElementById("admin-sections").innerHTML = data.sections.map(sec => `
+      document.getElementById("admin-sections").innerHTML = (siteData.sections || []).map(sec => `
         <div class="section">
           <div class="section-head">
             <h2>${esc(sec.title)}</h2>
             <button class="btn-danger" onclick="deleteSection('${sec.id}')">Delete Section</button>
           </div>
           <div class="cards">
-            ${sec.cards.map(c => `
+            ${(sec.cards || []).map(c => `
               <div class="card">
                 <div class="tag">${esc(c.tag || "")}</div>
                 <h3>${esc(c.title)}</h3>
@@ -534,20 +530,29 @@
       `).join("");
     }
 
-    function addSection() {
+    async function addSection() {
       const title = document.getElementById("new-sec-title").value.trim();
       const sub = document.getElementById("new-sec-sub").value.trim();
       if (!title) return toast("Enter section title", "err");
-      const data = loadData();
-      data.sections.push({ id: "s" + Date.now(), title, subtitle: sub, cards: [] });
-      saveData(data);
-      document.getElementById("new-sec-title").value = "";
-      document.getElementById("new-sec-sub").value = "";
-      renderAdmin();
-      toast("Section created");
+
+      siteData.sections.push({
+        id: "s" + Date.now(),
+        title,
+        subtitle: sub,
+        cards: []
+      });
+
+      const ok = await saveSiteData();
+      if (ok) {
+        document.getElementById("new-sec-title").value = "";
+        document.getElementById("new-sec-sub").value = "";
+        renderAdmin();
+        renderSections();
+        toast("Section created & saved");
+      }
     }
 
-    function addCard() {
+    async function addCard() {
       const secId = document.getElementById("card-section").value;
       const title = document.getElementById("card-title").value.trim();
       const tag = document.getElementById("card-tag").value.trim();
@@ -555,13 +560,14 @@
       let url = document.getElementById("card-url").value.trim();
 
       if (!title) return toast("Enter card title", "err");
+      if (!secId) return toast("Create a section first", "err");
 
-      url = cleanLink(url); // auto-fix Google Drive links
+      url = cleanLink(url);
 
-      const data = loadData();
-      const sec = data.sections.find(s => s.id === secId);
+      const sec = siteData.sections.find(s => s.id === secId);
       if (!sec) return;
 
+      if (!sec.cards) sec.cards = [];
       sec.cards.push({
         id: "c" + Date.now(),
         title,
@@ -572,39 +578,43 @@
         external: !!url
       });
 
-      saveData(data);
-
-      // Clear form
-      document.getElementById("card-title").value = "";
-      document.getElementById("card-tag").value = "";
-      document.getElementById("card-desc").value = "";
-      document.getElementById("card-url").value = "";
-
-      renderAdmin();
-      toast("Card added successfully!");
+      const ok = await saveSiteData();
+      if (ok) {
+        document.getElementById("card-title").value = "";
+        document.getElementById("card-tag").value = "";
+        document.getElementById("card-desc").value = "";
+        document.getElementById("card-url").value = "";
+        renderAdmin();
+        renderSections();
+        toast("Card added & saved for everyone");
+      }
     }
 
-    function deleteSection(id) {
+    async function deleteSection(id) {
       if (!confirm("Delete this entire section?")) return;
-      const data = loadData();
-      data.sections = data.sections.filter(s => s.id !== id);
-      saveData(data);
-      renderAdmin();
-      toast("Section deleted");
+      siteData.sections = siteData.sections.filter(s => s.id !== id);
+      const ok = await saveSiteData();
+      if (ok) {
+        renderAdmin();
+        renderSections();
+        toast("Section deleted");
+      }
     }
 
-    function deleteCard(secId, cardId) {
+    async function deleteCard(secId, cardId) {
       if (!confirm("Delete this card?")) return;
-      const data = loadData();
-      const sec = data.sections.find(s => s.id === secId);
+      const sec = siteData.sections.find(s => s.id === secId);
       if (!sec) return;
       sec.cards = sec.cards.filter(c => c.id !== cardId);
-      saveData(data);
-      renderAdmin();
-      toast("Card deleted");
+      const ok = await saveSiteData();
+      if (ok) {
+        renderAdmin();
+        renderSections();
+        toast("Card deleted");
+      }
     }
 
-    // ====================== IDEAS ======================
+    // ====================== IDEAS (still local for now) ======================
     function loadIdeas() {
       try {
         const r = localStorage.getItem(IDEAS_KEY);
@@ -663,7 +673,7 @@
       const body = document.getElementById("idea-body").value.trim();
 
       if (!name || !email || !title || !body) {
-        return toast("Please fill all fields (Name, Gmail, Title, Description)", "err");
+        return toast("Please fill all fields", "err");
       }
       if (!email.includes("@")) return toast("Enter a valid Gmail", "err");
 
@@ -690,7 +700,7 @@
       const email = document.getElementById("c-email-" + ideaId).value.trim();
       const text = document.getElementById("c-text-" + ideaId).value.trim();
 
-      if (!name || !email || !text) return toast("Fill Name, Gmail and Comment", "err");
+      if (!name || !email || !text) return toast("Fill all fields", "err");
       if (!email.includes("@")) return toast("Enter a valid Gmail", "err");
 
       const ideas = loadIdeas();
@@ -706,21 +716,4 @@
 
     function deleteIdea(ideaId) {
       if (!confirm("Delete this idea?")) return;
-      let ideas = loadIdeas().filter(i => i.id !== ideaId);
-      saveIdeas(ideas);
-      renderIdeas();
-      toast("Idea deleted");
-    }
-
-    // ====================== INIT ======================
-    (function init() {
-      if (localStorage.getItem(ADMIN_KEY) === "true") {
-        isAdmin = true;
-        document.getElementById("admin-link").style.display = "inline";
-      }
-      renderSections();
-      renderIdeas();
-    })();
-  </script>
-</body>
-</html>
+      let ideas = 
