@@ -251,7 +251,6 @@
     </div>
   </nav>
 
-  <!-- HOME -->
   <div id="page-home" class="page active">
     <div class="hero">
       <h1>Build. Ship. Explore.</h1>
@@ -264,12 +263,11 @@
 
     <div class="container" id="projects">
       <div id="sections-container">
-        <div class="status-msg">Loading projects from server...</div>
+        <div class="status-msg">Loading projects...</div>
       </div>
     </div>
   </div>
 
-  <!-- IDEAS -->
   <div id="page-ideas" class="page">
     <div class="container" style="padding-top: 3rem;">
       <div class="section-head">
@@ -289,13 +287,12 @@
     </div>
   </div>
 
-  <!-- ADMIN -->
   <div id="page-admin" class="page">
     <div class="container" style="padding-top: 3rem;">
       <div class="section-head" style="display:flex;justify-content:space-between;align-items:center;">
         <div>
           <h2>Admin Panel</h2>
-          <p>Changes are saved for everyone.</p>
+          <p>Changes are saved permanently.</p>
         </div>
         <button class="btn-danger" onclick="logoutAdmin()">Logout Admin</button>
       </div>
@@ -310,7 +307,7 @@
 
         <h3 style="margin-top:1.8rem;">2. Add Card / File / Link</h3>
         <div class="help-text">
-          Upload file to Google Drive → Get shareable link → Paste it below
+          Upload file to Google Drive → Copy shareable link → Paste below
         </div>
 
         <div class="admin-row">
@@ -331,7 +328,6 @@
     </div>
   </div>
 
-  <!-- ADMIN LOGIN MODAL -->
   <div class="modal-overlay" id="admin-modal">
     <div class="modal">
       <h2 style="margin-bottom:1.2rem;">Admin Login</h2>
@@ -354,7 +350,11 @@
   <div id="toast"></div>
 
   <script>
-    const API = "https://gd-studios-auth.onrender.com";
+    // ====================== JSONBIN CONFIG ======================
+    const BIN_ID = "6b13a77975de94618d44a991";
+    const MASTER_KEY = "$2a$10$hzioeJtfixYmkj.cGiJtEu5OWAkjX1usSGHa4CrcsYjlfRohc.vYa";
+    const BIN_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
+
     const IDEAS_KEY = "gd_v10_ideas";
     const ADMIN_KEY = "gd_admin";
 
@@ -389,46 +389,48 @@
       return url;
     }
 
-    // ====================== LOAD FROM RENDER ======================
+    // ====================== JSONBIN LOAD / SAVE ======================
     async function loadSiteData() {
       const container = document.getElementById("sections-container");
-      container.innerHTML = `<div class="status-msg">Loading projects from server...</div>`;
+      container.innerHTML = `<div class="status-msg">Loading projects...</div>`;
 
       try {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 12000);
+        const res = await fetch(BIN_URL + "/latest", {
+          headers: {
+            "X-Master-Key": MASTER_KEY
+          }
+        });
 
-        const res = await fetch(API + "/site-data", { signal: controller.signal });
-        clearTimeout(timeout);
+        if (!res.ok) throw new Error("Failed to load");
 
-        if (!res.ok) throw new Error("Server error");
-
-        siteData = await res.json();
+        const json = await res.json();
+        siteData = json.record || { sections: [] };
         if (!siteData.sections) siteData.sections = [];
 
         renderSections();
         if (isAdmin) renderAdmin();
       } catch (err) {
         console.error(err);
-        container.innerHTML = `
-          <div class="status-msg">
-            Could not load data from server.<br>
-            The server may be sleeping. Please wait 30 seconds and refresh.
-          </div>`;
+        container.innerHTML = `<div class="status-msg">Could not load data. Please refresh.</div>`;
       }
     }
 
     async function saveSiteData() {
       try {
-        const res = await fetch(API + "/site-data", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
+        const res = await fetch(BIN_URL, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Master-Key": MASTER_KEY
+          },
           body: JSON.stringify(siteData)
         });
+
         if (!res.ok) throw new Error("Save failed");
         return true;
       } catch (e) {
-        toast("Failed to save to server", "err");
+        console.error(e);
+        toast("Failed to save", "err");
         return false;
       }
     }
@@ -466,7 +468,7 @@
       go("home");
     }
 
-    // ====================== RENDER SECTIONS ======================
+    // ====================== SECTIONS ======================
     function renderSections() {
       const container = document.getElementById("sections-container");
 
@@ -577,7 +579,7 @@
         document.getElementById("card-url").value = "";
         renderAdmin();
         renderSections();
-        toast("Card added for everyone");
+        toast("Card added permanently");
       }
     }
 
